@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="QC Report">
+  <title>Daily Quality Report / 每日品质检验报告</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;800&display=swap');
+
+    body {
+      font-family: 'Inter', 'Noto Sans SC', sans-serif;
+      background-color: #cbd5e1;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Khung chuẩn Slide 16:9 ngang (1280x720) trên Desktop */
+    .slide-canvas {
+      width: 1280px;
+      height: 720px;
+      background: #ffffff;
+      box-shadow: 0 12px 30px -5px rgba(15, 23, 42, 0.2);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 34px;
+      box-sizing: border-box;
+      position: relative;
+      overflow: hidden;
+      border-radius: 6px;
+    }
+
+    .photo-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #f8fafc;
+      transition: all 0.15s ease;
+    }
+
+    .photo-card:hover, .photo-card.drag-over {
+      border-color: #1e3a8a;
+      box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.15);
+    }
+
+    .photo-dropzone {
+      flex: 1;
+      min-height: 165px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      background-color: #f1f5f9;
+      cursor: pointer;
+    }
+
+    .photo-dropzone img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #ffffff;
+    }
+
+    .photo-dropzone img.fit-cover {
+      object-fit: cover;
+    }
+
+    .remove-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(15, 23, 42, 0.82);
+      color: white;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      border: none;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .remove-btn:hover {
+      background: #dc2626;
+    }
+
+    /* Giao diện Mobile & Tablet (< 900px) */
+    @media (max-width: 900px) {
+      body {
+        background-color: #e2e8f0;
+      }
+      .workspace-wrapper {
+        padding: 12px 10px 40px 10px !important;
+        gap: 16px !important;
+        align-items: stretch !important;
+      }
+      .slide-canvas {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        padding: 14px !important;
+        border-radius: 12px;
+        overflow: visible !important;
+      }
+      .cover-header-row {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+      }
+      .cover-header-right {
+        width: 100%;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+      }
+      .info-grid-3 {
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+      }
+      .info-col-span-2 {
+        grid-column: span 1 / span 1 !important;
+      }
+      .photo-header-row {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+      }
+      .photo-header-actions {
+        width: 100%;
+        flex-wrap: wrap !important;
+        justify-content: space-between !important;
+      }
+      .slide-meta-ref {
+        width: 100%;
+      }
+      .photo-grid-8 {
+        grid-template-columns: 1fr !important;
+        grid-template-rows: none !important;
+        gap: 12px !important;
+      }
+      .photo-dropzone {
+        min-height: 200px;
+      }
+      .cover-footer-row {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 6px !important;
+        margin-top: 14px;
+      }
+      .cover-sign-group {
+        flex-direction: column !important;
+        gap: 6px !important;
+        width: 100%;
+      }
+    }
+
+    /* Chế độ In / Xuất PDF chuẩn từng Slide 16:9 ngang */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 0;
+      }
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .workspace-wrapper {
+        padding: 0 !important;
+        gap: 0 !important;
+        display: block !important;
+      }
+      .slide-canvas {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        page-break-after: always;
+        break-after: page;
+        border: none !important;
+        margin: 0 !important;
+        padding: 24px 34px !important;
+        overflow: hidden !important;
+      }
+      .slide-canvas:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .remove-btn, .slot-placeholder, .logo-placeholder-hint, .camera-action-bar {
+        display: none !important;
+      }
+      .logo-box-empty {
+        border: none !important;
+        background: transparent !important;
+      }
+      .photo-card {
+        border: 1px solid #94a3b8 !important;
+      }
+      input::placeholder, textarea::placeholder {
+        color: transparent !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <!-- Thanh công cụ điều khiển trên cùng (Ẩn khi in) -->
+  <div class="no-print sticky top-0 z-50 bg-slate-900 text-white px-3 sm:px-5 py-2.5 shadow-lg flex flex-wrap items-center justify-between gap-2.5">
+    <div class="flex items-center gap-2.5">
+      <div class="bg-blue-700 p-2 rounded-lg shadow-inner">
+        <i class="fa-solid fa-clipboard-check text-white text-base"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-bold text-sm sm:text-base leading-tight">Daily Quality Report / 每日品质检验报告</h1>
+          <span id="autoSaveBadge" class="text-[10px] font-semibold bg-emerald-950 text-emerald-300 border border-emerald-700/60 px-2 py-0.5 rounded-full">
+            Auto-saved
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-400 hidden sm:block">Mobile + Camera + Auto-Save + PWA • HD Word / Light PDF</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-start sm:justify-end">
+      <!-- Nút cài đặt PWA khi trình duyệt hỗ trợ -->
+      <button id="installPwaBtn" onclick="installPWA()"
+        class="hidden bg-violet-600 hover:bg-violet-500 text-white font-semibold text-xs px-3 py-2 rounded-lg items-center gap-1.5 transition cursor-pointer shadow-sm">
+        <i class="fa-solid fa-mobile-screen-button"></i>
+        <span>Install App / 安装应用</span>
+      </button>
+
+      <!-- Các input file ẩn -->
+      <input type="file" id="logoFileInput" accept="image/*" class="hidden">
+      <input type="file" id="loadDataInput" accept=".json,application/json" class="hidden">
+      <input type="file" id="globalBatchInput" accept="image/*" multiple class="hidden">
+      <input type="file" id="pageBatchInput" accept="image/*" multiple class="hidden">
+      <input type="file" id="singleSlotInput" accept="image/*" class="hidden">
+      <input type="file" id="cameraSlotInput" accept="image/*" capture="environment" class="hidden">
+
+      <!-- Nút tải Logo -->
+      <button onclick="document.getElementById('logoFileInput').click()" 
+        class="bg-slate-700 hover:bg-slate-600 text-slate-100 font-medium text-xs px-2.5 py-2 rounded-lg flex items-center gap-1.5 transition cursor-pointer"
+        title="Upload Company Logo / 上传公司标志">
+        <i class="fa-solid fa-building text-sky-400"></i>
+        <span>Logo</span>
+      </button>
+
+      <!-- Nút Lưu & Tải file dữ liệu -->
+      <button onclick="saveReportData()" 
+        class="bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs px-2.5 py-2 rounded-lg flex items-center gap-1.5 transition cursor-pointer shadow-sm"
+        title="Save report data to file (.json) / 保存报告数据文件">
+        <i class="fa-solid fa-floppy-disk"></i>
+        <span>Save .JSON</span>
+      </button>
+
+      <button onclick="document.getElementById('loadDataInput').click()" 
+        class="bg-teal-600 hover:bg-teal-500 text-white font-semibold text-xs px-2.5 py-2 rounded-lg flex items-center gap-1.5 transition cursor-pointer shadow-sm"
+        title="Load saved report file (.json) / 导入已保存数据文件">
+        <i class="fa-solid fa-folder-open"></i>
+        <span>Load .JSON</span>
+      </button>
+
+      <div class="h-5 w-px bg-slate-700 mx-0.5 hidden sm:block"></div>
+
+      <!-- Nút Import ảnh & Thêm trang -->
+      <button onclick="document.getElementById('globalBatchInput').click()" 
+        class="bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs px-2.5 py-2 rounded-lg flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+        <i class="fa-solid fa-images"></i>
+        <span>Batch Upload</span>
+      </button>
+
+      <button onclick="addPhotoPage()" 
+        class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs px-2.5 py-2 rounded-lg flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+        <i class="fa-solid fa-file-circle-plus"></i>
+        <span>+ Page</span>
+      </button>
+
+      <!-- Chọn mức nén ảnh tối ưu dung lượng PDF -->
+      <select id="photoCompressPreset" onchange="updateCompressPresetLabel()"
+        class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-medium px-2 py-2 rounded-lg focus:outline-none cursor-pointer"
+        title="Photo size optimization for lighter PDF / 照片压缩档位（减轻PDF体积）">
+        <option value="balanced" selected>PDF Light: 1400px (80%)</option>
+        <option value="compact">PDF Ultra-Light: 1100px (72%)</option>
+        <option value="sharp">High Detail: 1800px (88%)</option>
+      </select>
+
+      <button onclick="toggleImageFit()" id="fitToggleBtn"
+        class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium text-xs px-2.5 py-2 rounded-lg flex items-center gap-1.5 transition cursor-pointer"
+        title="Toggle image fit / 切换图片适应方式">
+        <i class="fa-solid fa-expand"></i>
+        <span id="fitToggleText">Fit: Contain</span>
+      </button>
+
+      <button onclick="requestClearAllPhotos()" 
+        class="bg-slate-700 hover:bg-red-700 text-slate-200 hover:text-white font-medium text-xs px-2.5 py-2 rounded-lg flex items-center gap-1.5 transition cursor-pointer"
+        title="Clear all photos & notes / 清空所有照片与备注">
+        <i class="fa-solid fa-trash-can"></i>
+        <span>Clear</span>
+      </button>
+
+      <div class="h-5 w-px bg-slate-700 mx-0.5 hidden sm:block"></div>
+
+      <!-- Nút Xuất trực tiếp sang Microsoft Word (.doc) -->
+      <button onclick="exportToWord()" 
+        class="bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs px-3 py-2 rounded-lg flex items-center gap-1.5 transition cursor-pointer shadow-sm"
+        title="Export high-clarity Word document (.doc) / 导出高清可编辑 Word 文档">
+        <i class="fa-solid fa-file-word"></i>
+        <span>Export Word</span>
+      </button>
+
+      <button onclick="window.print()" 
+        class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs px-3 py-2 rounded-lg flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+        <i class="fa-solid fa-print"></i>
+        <span>Print / PDF</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Thông báo Toast nhanh -->
+  <div id="toastBanner" class="no-print fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border border-slate-700">
+    <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+    <span id="toastMessage">Saved successfully!</span>
+  </div>
+
+  <!-- Hộp thoại xác nhận tùy chỉnh -->
+  <div id="confirmModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 p-6 border border-slate-200">
+      <div class="flex items-center gap-3 text-red-600 mb-3">
+        <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900" id="confirmTitle">Confirm Action / 确认操作</h3>
+      </div>
+      <p class="text-sm text-slate-600 mb-6" id="confirmMessage">Are you sure you want to proceed? / 您确定要执行此操作吗？</p>
+      <div class="flex justify-end gap-2.5">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Cancel / 取消</button>
+        <button id="confirmActionBtn" class="px-4 py-2 rounded-lg text-sm font-semibold bg-red-600 hover:bg-red-700 text-white cursor-pointer">Confirm / 确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Khu vực chứa tất cả các Slide -->
+  <div id="slidesContainer" class="workspace-wrapper py-8 px-4 flex flex-col items-center gap-8 overflow-x-auto">
+    
+    <!-- SLIDE 1: TRANG THÔNG TIN CHUNG (GENERAL INFORMATION / 基本信息) -->
+    <div class="slide-canvas justify-between" id="coverSlide">
+      <div>
+        <div class="cover-header-row flex items-center justify-between border-b-4 border-blue-900 pb-3.5 gap-4">
+          <div class="flex items-center gap-3 sm:gap-4">
+            <!-- Khu vực Logo Công ty -->
+            <div id="coverLogoContainer" onclick="document.getElementById('logoFileInput').click()"
+              title="Click to upload Company Logo / 点击上传公司标志"
+              class="logo-box-empty relative w-28 sm:w-36 h-14 sm:h-16 rounded-lg border-2 border-dashed border-slate-300 hover:border-blue-700 bg-slate-50 hover:bg-blue-50/40 flex items-center justify-center cursor-pointer overflow-hidden transition shrink-0 group">
+              <div id="coverLogoPlaceholder" class="logo-placeholder-hint flex flex-col items-center justify-center text-slate-400 group-hover:text-blue-700 text-center px-2">
+                <i class="fa-solid fa-image text-base mb-0.5"></i>
+                <span class="text-[10px] font-bold uppercase tracking-wide leading-tight">Company Logo<br>点击上传标志</span>
+              </div>
+              <img id="coverLogoImg" src="" alt="Company Logo" class="hidden w-full h-full object-contain p-1">
+              <button type="button" id="removeLogoBtn" onclick="removeCompanyLogo(event)"
+                title="Remove Logo / 移除标志"
+                class="no-print hidden absolute top-1 right-1 bg-slate-900/75 hover:bg-red-600 text-white w-5 h-5 rounded text-[10px] items-center justify-center cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <div class="w-1.5 h-12 sm:h-14 bg-blue-900 rounded-sm shrink-0"></div>
+
+            <div>
+              <div class="text-[10px] sm:text-xs font-bold tracking-widest text-blue-700 uppercase mb-0.5">QUALITY ASSURANCE & CONTROL DEPARTMENT / 品管部</div>
+              <h2 class="text-lg sm:text-3xl font-extrabold text-slate-900 tracking-tight">DAILY QUALITY REPORT / 每日品质检验报告</h2>
+              <p class="text-[11px] sm:text-xs font-bold text-blue-900 uppercase tracking-wide mt-1">1. GENERAL INFORMATION / 基本信息</p>
+            </div>
+          </div>
+
+          <div class="cover-header-right flex flex-col items-end gap-2 shrink-0">
+            <span class="bg-blue-900 text-white text-xs font-bold px-3 py-1.5 rounded-md tracking-wide" id="coverPageBadge">
+              PAGE 1 / 3 (第 1 / 3 页)
+            </span>
+            <div class="flex items-center gap-2 bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-lg">
+              <span class="text-xs font-bold text-slate-600 uppercase">Result / 结果:</span>
+              <select id="overallResult" onchange="updateStatusStyle(this); scheduleAutoSave();" class="text-sm font-extrabold text-emerald-700 bg-transparent focus:outline-none cursor-pointer">
+                <option value="PASS / 合格" class="text-emerald-700 font-bold">PASS / 合格</option>
+                <option value="MINOR / 轻微不良" class="text-amber-600 font-bold">MINOR / 轻微不良</option>
+                <option value="REJECT / 不合格" class="text-red-600 font-bold">REJECT / 不合格</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lưới biểu mẫu thông tin chung -->
+        <div class="info-grid-3 mt-5 grid grid-cols-3 gap-4">
+          <div class="bg-slate-50 border border-slate-300 rounded-lg p-3.5 focus-within:border-blue-800 focus-within:bg-white transition">
+            <label class="flex items-center gap-2 text-xs font-bold text-blue-900 uppercase tracking-wider mb-1.5">
+              <i class="fa-regular fa-calendar text-blue-700"></i>
+              <span>Date / 检验日期</span>
+            </label>
+            <input type="date" id="infoDate" oninput="syncMetaToPhotoSlides(); scheduleAutoSave();" 
+              class="w-full text-base font-bold text-slate-800 bg-transparent focus:outline-none">
+          </div>
+
+          <div class="bg-slate-50 border border-slate-300 rounded-lg p-3.5 focus-within:border-blue-800 focus-within:bg-white transition">
+            <label class="flex items-center gap-2 text-xs font-bold text-blue-900 uppercase tracking-wider mb-1.5">
+              <i class="fa-solid fa-user-check text-blue-700"></i>
+              <span>Audit By / 检验员</span>
+            </label>
+            <input type="text" id="infoAuditBy" oninput="scheduleAutoSave();" placeholder="Enter inspector name / 输入检验员姓名..." 
+              class="w-full text-base font-semibold text-slate-800 bg-transparent focus:outline-none">
+          </div>
+
+          <div class="bg-slate-50 border border-slate-300 rounded-lg p-3.5 focus-within:border-blue-800 focus-within:bg-white transition">
+            <label class="flex items-center gap-2 text-xs font-bold text-blue-900 uppercase tracking-wider mb-1.5">
+              <i class="fa-solid fa-industry text-blue-700"></i>
+              <span>Factory Name / 工厂名称</span>
+            </label>
+            <input type="text" id="infoFactory" oninput="scheduleAutoSave();" placeholder="Enter factory name / 输入工厂名称..." 
+              class="w-full text-base font-semibold text-slate-800 bg-transparent focus:outline-none">
+          </div>
+
+          <div class="info-col-span-2 bg-slate-50 border border-slate-300 rounded-lg p-3.5 focus-within:border-blue-800 focus-within:bg-white transition col-span-2">
+            <label class="flex items-center gap-2 text-xs font-bold text-blue-900 uppercase tracking-wider mb-1.5">
+              <i class="fa-solid fa-box-open text-blue-700"></i>
+              <span>Item / SKU / 产品型号</span>
+            </label>
+            <input type="text" id="infoItem" oninput="syncMetaToPhotoSlides(); scheduleAutoSave();" placeholder="Enter Item / SKU / 输入产品型号及规格..." 
+              class="w-full text-base font-semibold text-slate-800 bg-transparent focus:outline-none">
+          </div>
+
+          <div class="bg-slate-50 border border-slate-300 rounded-lg p-3.5 focus-within:border-blue-800 focus-within:bg-white transition">
+            <label class="flex items-center gap-2 text-xs font-bold text-blue-900 uppercase tracking-wider mb-1.5">
+              <i class="fa-solid fa-file-invoice text-blue-700"></i>
+              <span>PO / PI# No. / 订单号</span>
+            </label>
+            <input type="text" id="infoPO" oninput="syncMetaToPhotoSlides(); scheduleAutoSave();" placeholder="Enter PO / PI# No. / 输入订单号..." 
+              class="w-full text-base font-semibold text-slate-800 bg-transparent focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Remark -->
+        <div class="mt-4 bg-slate-50 border border-slate-300 rounded-lg p-4 focus-within:border-blue-800 focus-within:bg-white transition flex flex-col">
+          <label class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-blue-900 uppercase tracking-wider mb-2">
+            <span class="flex items-center gap-2">
+              <i class="fa-solid fa-pen-to-square text-blue-700"></i>
+              <span>Remark / 备注 (Inspection Summary / 检验总结)</span>
+            </span>
+            <span class="text-[11px] font-normal text-slate-500 normal-case" id="photoSummaryStats">Photo Pages / 照片页数: 2 (0/16 photos / 张照片)</span>
+          </label>
+          <textarea id="infoRemark" rows="6" oninput="scheduleAutoSave();"
+            placeholder="Enter daily inspection summary, production status, defects found, or corrective actions... / 输入每日检验总结、生产状况、发现的不良问题及改善措施..." 
+            class="w-full text-sm leading-relaxed text-slate-800 bg-transparent focus:outline-none resize-none"></textarea>
+        </div>
+      </div>
+
+      <!-- Footer Trang 1 -->
+      <div class="cover-footer-row flex items-center justify-between border-t border-slate-300 pt-3 text-xs text-slate-500">
+        <div class="cover-sign-group flex items-center gap-6">
+          <span><strong class="text-slate-700">Audit By / 检验员签名:</strong> _______________________</span>
+          <span><strong class="text-slate-700">Factory Rep. / 工厂代表签名:</strong> _______________________</span>
+        </div>
+        <div class="font-medium text-slate-400">
+          Daily Quality Report / 每日品质检验报告
+        </div>
+      </div>
+    </div>
+
+    <!-- CÁC SLIDE ẢNH (SLIDE 2, 3, ...) SẼ ĐƯỢC RENDER ĐỘNG TẠI ĐÂY -->
+    <div id="photoSlidesWrapper" class="flex flex-col items-center gap-8 w-full"></div>
+
+  </div>
+
+  <script>
+    const SLOTS_PER_PAGE = 8;
+    const AUTOSAVE_STORAGE_KEY = 'dqr_v4_mobile_autosave_v1';
+
+    let companyLogoUrl = null;
+    let photoPages = [
+      createEmptyPage('Inspection Photos - Part 1 / 检验照片 - 第 1 部分'),
+      createEmptyPage('Inspection Photos - Part 2 / 检验照片 - 第 2 部分')
+    ];
+
+    let isCoverFit = false;
+    let targetPageIndexForBatch = null;
+    let targetSlotLocation = null; // { pageIdx, slotIdx }
+    let deferredInstallPrompt = null;
+    let autoSaveTimer = null;
+
+    function createEmptyPage(defaultTitle = '') {
+      return {
+        title: defaultTitle,
+        slots: Array.from({ length: SLOTS_PER_PAGE }, () => ({
+          imgUrl: null,
+          defectNote: ''
+        }))
+      };
+    }
+
+    document.getElementById('infoDate').valueAsDate = new Date();
+
+    function showToast(message) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = message;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 3200);
+    }
+
+    // ==================== PWA MANIFEST & INSTALL PROMPT ====================
+    function setupInlinePWAManifest() {
+      const svgIcon = encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+          <rect width="192" height="192" rx="36" fill="#0f172a"/>
+          <rect x="24" y="24" width="144" height="144" rx="24" fill="#1e3a8a"/>
+          <path d="M58 98l22 22 54-54" stroke="#34d399" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+      `);
+      const manifestObj = {
+        name: 'Daily Quality Report / 每日品质检验报告',
+        short_name: 'QC Report',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#0f172a',
+        theme_color: '#0f172a',
+        icons: [
+          {
+            src: `data:image/svg+xml,${svgIcon}`,
+            sizes: '192x192',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const manifestUrl = URL.createObjectURL(blob);
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = manifestUrl;
+      document.head.appendChild(link);
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('installPwaBtn');
+      if (btn) {
+        btn.classList.remove('hidden');
+        btn.classList.add('flex');
+      }
+    });
+
+    async function installPWA() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('installPwaBtn');
+      if (btn) btn.classList.add('hidden');
+    }
+
+    // ==================== AUTO-SAVE VÀO LOCALSTORAGE ====================
+    function buildReportPayload() {
+      return {
+        version: '2.4-mobile-pwa',
+        savedAt: new Date().toISOString(),
+        companyLogoUrl: companyLogoUrl,
+        isCoverFit: isCoverFit,
+        compressPreset: document.getElementById('photoCompressPreset')?.value || 'balanced',
+        generalInfo: {
+          overallResult: document.getElementById('overallResult').value,
+          date: document.getElementById('infoDate').value,
+          auditBy: document.getElementById('infoAuditBy').value,
+          factory: document.getElementById('infoFactory').value,
+          item: document.getElementById('infoItem').value,
+          po: document.getElementById('infoPO').value,
+          remark: document.getElementById('infoRemark').value
+        },
+        photoPages: photoPages
+      };
+    }
+
+    function setAutoSaveBadge(text, isWarning = false) {
+      const badge = document.getElementById('autoSaveBadge');
+      if (!badge) return;
+      badge.textContent = text;
+      if (isWarning) {
+        badge.className = 'text-[10px] font-semibold bg-amber-950 text-amber-300 border border-amber-700/60 px-2 py-0.5 rounded-full';
+      } else {
+        badge.className = 'text-[10px] font-semibold bg-emerald-950 text-emerald-300 border border-emerald-700/60 px-2 py-0.5 rounded-full';
+      }
+    }
+
+    function performAutoSave() {
+      try {
+        const serialized = JSON.stringify(buildReportPayload());
+        localStorage.setItem(AUTOSAVE_STORAGE_KEY, serialized);
+        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        setAutoSaveBadge(`Auto-saved ${now}`, false);
+      } catch (err) {
+        setAutoSaveBadge('Storage full • Use Save .JSON', true);
+      }
+    }
+
+    function scheduleAutoSave() {
+      setAutoSaveBadge('Saving...', false);
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(performAutoSave, 400);
+    }
+
+    async function restoreFromAutoSave() {
+      try {
+        const raw = localStorage.getItem(AUTOSAVE_STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.photoPages) || !parsed.photoPages.length) return false;
+
+        const info = parsed.generalInfo || {};
+        const resultSelect = document.getElementById('overallResult');
+        resultSelect.value = info.overallResult || 'PASS / 合格';
+        updateStatusStyle(resultSelect);
+
+        if (info.date) document.getElementById('infoDate').value = info.date;
+        document.getElementById('infoAuditBy').value = info.auditBy || '';
+        document.getElementById('infoFactory').value = info.factory || '';
+        document.getElementById('infoItem').value = info.item || '';
+        document.getElementById('infoPO').value = info.po || '';
+        document.getElementById('infoRemark').value = info.remark || '';
+
+        if (parsed.compressPreset && document.getElementById('photoCompressPreset')) {
+          document.getElementById('photoCompressPreset').value = parsed.compressPreset;
+        }
+
+        isCoverFit = Boolean(parsed.isCoverFit);
+        document.getElementById('fitToggleText').textContent = isCoverFit ? 'Fit: Cover' : 'Fit: Contain';
+
+        photoPages = parsed.photoPages.map((p, pIdx) => ({
+          title: p.title || `Inspection Photos - Part ${pIdx + 1} / 检验照片 - 第 ${pIdx + 1} 部分`,
+          slots: Array.from({ length: SLOTS_PER_PAGE }, (_, sIdx) => {
+            const s = (p.slots && p.slots[sIdx]) || {};
+            return {
+              imgUrl: s.imgUrl || null,
+              defectNote: s.defectNote || ''
+            };
+          })
+        }));
+
+        companyLogoUrl = parsed.companyLogoUrl || null;
+        applyCompanyLogoUI(false);
+        syncMetaToPhotoSlides();
+        setAutoSaveBadge('Draft restored', false);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    // ==================== NÉN ẢNH TỐI ƯU DUNG LƯỢNG PDF ====================
+    function getCompressionConfig() {
+      const preset = document.getElementById('photoCompressPreset')?.value || 'balanced';
+      if (preset === 'compact') return { maxSide: 1100, quality: 0.72 };
+      if (preset === 'sharp') return { maxSide: 1800, quality: 0.88 };
+      return { maxSide: 1400, quality: 0.80 };
+    }
+
+    function updateCompressPresetLabel() {
+      const cfg = getCompressionConfig();
+      showToast(`Photo optimization set: max ${cfg.maxSide}px, JPEG ${Math.round(cfg.quality * 100)}%`);
+      scheduleAutoSave();
+    }
+
+    function compressDataUrl(rawDataUrl, maxSide = 1400, quality = 0.80, preservePng = false) {
+      return new Promise((resolve) => {
+        if (!rawDataUrl || typeof rawDataUrl !== 'string') return resolve(null);
+        const isPng = preservePng && rawDataUrl.startsWith('data:image/png');
+        const img = new Image();
+        img.onload = function() {
+          let w = img.width;
+          let h = img.height;
+          if (!w || !h) return resolve(rawDataUrl);
+
+          if (w > maxSide || h > maxSide) {
+            const ratio = Math.min(maxSide / w, maxSide / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+
+          if (!isPng) {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+          } else {
+            ctx.clearRect(0, 0, w, h);
+          }
+
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, w, h);
+
+          try {
+            const out = isPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', quality);
+            resolve(out.length < rawDataUrl.length ? out : rawDataUrl);
+          } catch (_) {
+            resolve(rawDataUrl);
+          }
+        };
+        img.onerror = () => resolve(rawDataUrl);
+        img.src = rawDataUrl;
+      });
+    }
+
+    function readAndCompressImageFile(file, customMaxSide = null, customQuality = null, preservePng = false) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = async function(ev) {
+          const cfg = getCompressionConfig();
+          const maxSide = customMaxSide ?? cfg.maxSide;
+          const quality = customQuality ?? cfg.quality;
+          const compressed = await compressDataUrl(ev.target.result, maxSide, quality, preservePng);
+          resolve(compressed);
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ==================== QUẢN LÝ LOGO CÔNG TY ====================
+    function applyCompanyLogoUI(shouldSave = true) {
+      const coverBox = document.getElementById('coverLogoContainer');
+      const coverPlaceholder = document.getElementById('coverLogoPlaceholder');
+      const coverImg = document.getElementById('coverLogoImg');
+      const removeBtn = document.getElementById('removeLogoBtn');
+
+      if (companyLogoUrl) {
+        coverBox.classList.remove('logo-box-empty', 'border-dashed', 'border-slate-300', 'bg-slate-50');
+        coverBox.classList.add('border-solid', 'border-slate-200', 'bg-white');
+        coverPlaceholder.classList.add('hidden');
+        coverImg.src = companyLogoUrl;
+        coverImg.classList.remove('hidden');
+        removeBtn.classList.remove('hidden');
+        removeBtn.classList.add('flex');
+      } else {
+        coverBox.classList.add('logo-box-empty', 'border-dashed', 'border-slate-300', 'bg-slate-50');
+        coverBox.classList.remove('border-solid', 'border-slate-200', 'bg-white');
+        coverPlaceholder.classList.remove('hidden');
+        coverImg.src = '';
+        coverImg.classList.add('hidden');
+        removeBtn.classList.add('hidden');
+        removeBtn.classList.remove('flex');
+      }
+      renderAllPhotoPages();
+      if (shouldSave) scheduleAutoSave();
+    }
+
+    document.getElementById('logoFileInput').addEventListener('change', async function(e) {
+      const file = e.target.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      companyLogoUrl = await readAndCompressImageFile(file, 500, 0.9, true);
+      applyCompanyLogoUI();
+      showToast('Company logo updated! / 公司标志已更新！');
+      this.value = '';
+    });
+
+    function removeCompanyLogo(e) {
+      e.stopPropagation();
+      companyLogoUrl = null;
+      applyCompanyLogoUI();
+      showToast('Company logo removed. / 公司标志已移除。');
+    }
+
+    // ==================== XUẤT TRỰC TIẾP FILE WORD (.DOC) ĐỘ NÉT CAO ====================
+    function prepareImageForWord(dataUrl, maxWidth = 1100, maxHeight = 800, quality = 0.92) {
+      return new Promise((resolve) => {
+        if (!dataUrl) return resolve(null);
+        const img = new Image();
+        img.onload = function() {
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (!w || !h) return resolve({ src: dataUrl, width: 320, height: 220 });
+
+          if (w > maxWidth || h > maxHeight) {
+            const ratio = Math.min(maxWidth / w, maxHeight / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, w, h);
+
+          resolve({
+            src: canvas.toDataURL('image/jpeg', quality),
+            width: w,
+            height: h
+          });
+        };
+        img.onerror = () => resolve({ src: dataUrl, width: 320, height: 220 });
+        img.src = dataUrl;
+      });
+    }
+
+    async function exportToWord() {
+      showToast('Generating HD Word document... / 正在生成高清 Word 文档，请稍候...');
+
+      const resultVal = document.getElementById('overallResult').value || 'PASS / 合格';
+      const dateVal = document.getElementById('infoDate').value || '';
+      const auditByVal = document.getElementById('infoAuditBy').value || '';
+      const factoryVal = document.getElementById('infoFactory').value || '';
+      const itemVal = document.getElementById('infoItem').value || '';
+      const poVal = document.getElementById('infoPO').value || '';
+      const remarkVal = document.getElementById('infoRemark').value || '';
+
+      let resultColor = '#047857';
+      let resultBg = '#ecfdf5';
+      if (resultVal.includes('MINOR')) {
+        resultColor = '#b45309';
+        resultBg = '#fffbeb';
+      } else if (resultVal.includes('REJECT')) {
+        resultColor = '#b91c1c';
+        resultBg = '#fef2f2';
+      }
+
+      const resizedLogo = companyLogoUrl ? await prepareImageForWord(companyLogoUrl, 360, 140, 0.95) : null;
+
+      const processedPages = [];
+      for (let pIdx = 0; pIdx < photoPages.length; pIdx++) {
+        const page = photoPages[pIdx];
+        const slotsData = [];
+        for (let sIdx = 0; sIdx < page.slots.length; sIdx++) {
+          const slot = page.slots[sIdx];
+          const hdImg = slot.imgUrl ? await prepareImageForWord(slot.imgUrl, 1100, 800, 0.92) : null;
+          slotsData.push({
+            img: hdImg,
+            defectNote: slot.defectNote || ''
+          });
+        }
+        processedPages.push({
+          title: page.title || `Inspection Photos - Part ${pIdx + 1} / 检验照片 - 第 ${pIdx + 1} 部分`,
+          slots: slotsData
+        });
+      }
+
+      const totalPages = 1 + processedPages.length;
+
+      let wordHtml = `
+      <html xmlns:o='urn:schemas-microsoft-com:office:office'
+            xmlns:w='urn:schemas-microsoft-com:office:word'
+            xmlns='http://www.w3.org/TR/REC-html40'>
+      <head>
+        <meta charset='utf-8'>
+        <title>Daily Quality Report</title>
+        <!--[if gte mso 9]>
+        <xml>
+          <w:WordDocument>
+            <w:View>Print</w:View>
+            <w:Zoom>100</w:Zoom>
+            <w:DoNotOptimizeForBrowser/>
+          </w:WordDocument>
+        </xml>
+        <![endif]-->
+        <style>
+          @page WordSection1 {
+            size: 29.7cm 21.0cm;
+            mso-page-orientation: landscape;
+            margin: 0.9cm 1.0cm 0.9cm 1.0cm;
+          }
+          div.WordSection1 {
+            page: WordSection1;
+          }
+          body {
+            font-family: 'Calibri', 'Arial', 'Microsoft YaHei', sans-serif;
+            color: #1e293b;
+            font-size: 10.5pt;
+          }
+          table {
+            border-collapse: collapse;
+            width: 100%;
+          }
+          .header-table td {
+            vertical-align: middle;
+          }
+          .info-table td {
+            border: 1px solid #cbd5e1;
+            padding: 8px 10px;
+            vertical-align: top;
+          }
+          .info-label {
+            font-size: 8.5pt;
+            font-weight: bold;
+            color: #1e3a8a;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+          }
+          .info-value {
+            font-size: 11pt;
+            font-weight: bold;
+            color: #0f172a;
+          }
+          .photo-grid td {
+            border: 1px solid #94a3b8;
+            width: 25%;
+            vertical-align: top;
+            padding: 5px;
+            background-color: #ffffff;
+          }
+        </style>
+      </head>
+      <body>
+      <div class="WordSection1">
+
+        <!-- TRANG 1: THÔNG TIN CHUNG -->
+        <table class="header-table" style="border-bottom: 3px solid #1e3a8a; padding-bottom: 8px; margin-bottom: 14px;">
+          <tr>
+            ${resizedLogo ? `<td style="width: 135px; padding-right: 12px;"><img src="${resizedLogo.src}" width="120" height="48" /></td>` : ''}
+            <td>
+              <div style="font-size: 8.5pt; font-weight: bold; color: #1d4ed8; letter-spacing: 1px;">QUALITY ASSURANCE &amp; CONTROL DEPARTMENT / 品管部</div>
+              <div style="font-size: 18pt; font-weight: bold; color: #0f172a;">DAILY QUALITY REPORT / 每日品质检验报告</div>
+              <div style="font-size: 9pt; font-weight: bold; color: #1e3a8a; margin-top: 2px;">1. GENERAL INFORMATION / 基本信息</div>
+            </td>
+            <td style="text-align: right; width: 220px;">
+              <div style="background-color: #1e3a8a; color: #ffffff; font-size: 8.5pt; font-weight: bold; padding: 4px 10px; display: inline-block;">
+                PAGE 1 / ${totalPages} (第 1 / ${totalPages} 页)
+              </div>
+              <div style="margin-top: 6px; padding: 5px 10px; border: 1px solid #cbd5e1; background-color: ${resultBg}; color: ${resultColor}; font-weight: bold; font-size: 10.5pt;">
+                Result / 结果: ${escapeHtml(resultVal)}
+              </div>
+            </td>
+          </tr>
+        </table>
+
+        <table class="info-table" style="margin-bottom: 14px;">
+          <tr>
+            <td style="width: 33.3%; background-color: #f8fafc;">
+              <div class="info-label">Date / 检验日期</div>
+              <div class="info-value">${escapeHtml(dateVal) || '&nbsp;'}</div>
+            </td>
+            <td style="width: 33.3%; background-color: #f8fafc;">
+              <div class="info-label">Audit By / 检验员</div>
+              <div class="info-value">${escapeHtml(auditByVal) || '&nbsp;'}</div>
+            </td>
+            <td style="width: 33.4%; background-color: #f8fafc;">
+              <div class="info-label">Factory Name / 工厂名称</div>
+              <div class="info-value">${escapeHtml(factoryVal) || '&nbsp;'}</div>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2" style="background-color: #f8fafc;">
+              <div class="info-label">Item / SKU / 产品型号</div>
+              <div class="info-value">${escapeHtml(itemVal) || '&nbsp;'}</div>
+            </td>
+            <td style="background-color: #f8fafc;">
+              <div class="info-label">PO / PI# No. / 订单号</div>
+              <div class="info-value">${escapeHtml(poVal) || '&nbsp;'}</div>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="3" style="height: 230px; background-color: #ffffff;">
+              <div class="info-label">Remark / 备注 (Inspection Summary / 检验总结)</div>
+              <div style="font-size: 10.5pt; line-height: 1.5; color: #1e293b; white-space: pre-wrap; margin-top: 6px;">${escapeHtml(remarkVal).replace(/\n/g, '<br>') || '<span style="color:#94a3b8;">(Enter inspection summary / 输入检验总结...)</span>'}</div>
+            </td>
+          </tr>
+        </table>
+
+        <table style="border-top: 1px solid #cbd5e1; margin-top: 18px; padding-top: 8px; font-size: 9.5pt; color: #475569;">
+          <tr>
+            <td><strong>Audit By / 检验员签名:</strong> ___________________________</td>
+            <td><strong>Factory Rep. / 工厂代表签名:</strong> ___________________________</td>
+            <td style="text-align: right; color: #94a3b8;">Daily Quality Report / 每日品质检验报告</td>
+          </tr>
+        </table>
+      `;
+
+      processedPages.forEach((page, pIdx) => {
+        const slideNum = pIdx + 2;
+        wordHtml += `
+        <br clear="all" style="page-break-before:always" />
+        <table class="header-table" style="border-bottom: 2px solid #1e3a8a; margin-bottom: 10px;">
+          <tr>
+            ${resizedLogo ? `<td style="width: 80px; padding-right: 8px;"><img src="${resizedLogo.src}" width="72" height="29" /></td>` : ''}
+            <td>
+              <span style="font-size: 10pt; font-weight: bold; color: #1e3a8a;">PHOTO REPORT / 照片报告 • </span>
+              <span style="font-size: 10.5pt; font-weight: bold; color: #0f172a;">${escapeHtml(page.title)}</span>
+            </td>
+            <td style="text-align: right; font-size: 8.5pt; color: #475569;">
+              Date: ${escapeHtml(dateVal || '---')} | Item: ${escapeHtml(itemVal || '---')} | PO: ${escapeHtml(poVal || '---')}
+              &nbsp;&nbsp;
+              <span style="background-color: #1e3a8a; color: #ffffff; font-weight: bold; padding: 3px 8px;">Page ${slideNum} / ${totalPages}</span>
+            </td>
+          </tr>
+        </table>
+
+        <table class="photo-grid">
+        `;
+
+        for (let row = 0; row < 2; row++) {
+          wordHtml += `<tr>`;
+          for (let col = 0; col < 4; col++) {
+            const slotIdx = row * 4 + col;
+            const globalNum = pIdx * SLOTS_PER_PAGE + slotIdx + 1;
+            const slot = page.slots[slotIdx];
+            const hasDefect = slot.defectNote && slot.defectNote.trim() !== '' && !slot.defectNote.startsWith('OK');
+
+            let imgHtml = `<div style="height: 170px; line-height: 170px; text-align: center; color: #94a3b8; font-size: 9pt; background-color: #f8fafc;">Photo / 照片 #${globalNum}</div>`;
+            if (slot.img) {
+              const boxW = 240;
+              const boxH = 172;
+              const ratio = Math.min(boxW / slot.img.width, boxH / slot.img.height);
+              const displayW = Math.round(slot.img.width * ratio);
+              const displayH = Math.round(slot.img.height * ratio);
+              imgHtml = `<div style="height: 174px; text-align: center; vertical-align: middle; background-color: #f8fafc;">
+                <img src="${slot.img.src}" width="${displayW}" height="${displayH}" />
+              </div>`;
+            }
+
+            wordHtml += `
+              <td>
+                ${imgHtml}
+                <div style="border-top: 1px solid #cbd5e1; padding: 5px; margin-top: 4px; min-height: 36px; font-size: 8.5pt; line-height: 1.35; background-color: ${hasDefect ? '#fef2f2' : '#fff1f2'}; color: ${hasDefect ? '#b91c1c' : '#334155'}; font-weight: ${hasDefect ? 'bold' : 'normal'};">
+                  <span style="background-color: #1e3a8a; color: #ffffff; padding: 1px 4px; font-size: 8pt; font-weight: bold;">#${globalNum}</span>
+                  <strong style="color: ${hasDefect ? '#dc2626' : '#9f1239'};"> [Note/缺陷]:</strong> ${escapeHtml(slot.defectNote).replace(/\n/g, '<br>') || '&nbsp;'}
+                </div>
+              </td>
+            `;
+          }
+          wordHtml += `</tr>`;
+        }
+
+        wordHtml += `</table>`;
+      });
+
+      wordHtml += `</div></body></html>`;
+
+      const blob = new Blob(['\ufeff', wordHtml], {
+        type: 'application/msword;charset=utf-8'
+      });
+
+      const datePart = (dateVal || new Date().toISOString().slice(0, 10)).replace(/[^0-9-]/g, '');
+      const poPart = (poVal || itemVal || 'Report').trim().replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30);
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Daily_Quality_Report_${datePart}_${poPart}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('HD Word file downloaded! / 高清 Word 报告已成功导出下载！');
+    }
+
+    // ==================== LƯU & TẢI FILE DỮ LIỆU (.JSON) ====================
+    function saveReportData() {
+      const reportPayload = buildReportPayload();
+      const jsonString = JSON.stringify(reportPayload, null, 2);
+      const blob = new Blob([jsonString], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+
+      const datePart = (reportPayload.generalInfo.date || new Date().toISOString().slice(0, 10)).replace(/[^0-9-]/g, '');
+      const poPart = (reportPayload.generalInfo.po || reportPayload.generalInfo.item || 'Report')
+        .trim()
+        .replace(/[^a-zA-Z0-9_-]/g, '_')
+        .slice(0, 30);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Daily_Quality_Report_${datePart}_${poPart}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('Report data saved to file! / 报告数据文件已保存下载！');
+    }
+
+    document.getElementById('loadDataInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async function(ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || !Array.isArray(parsed.photoPages)) {
+            throw new Error('Invalid format');
+          }
+
+          const info = parsed.generalInfo || {};
+          const resultSelect = document.getElementById('overallResult');
+          resultSelect.value = info.overallResult || 'PASS / 合格';
+          updateStatusStyle(resultSelect);
+
+          document.getElementById('infoDate').value = info.date || '';
+          document.getElementById('infoAuditBy').value = info.auditBy || '';
+          document.getElementById('infoFactory').value = info.factory || '';
+          document.getElementById('infoItem').value = info.item || '';
+          document.getElementById('infoPO').value = info.po || '';
+          document.getElementById('infoRemark').value = info.remark || '';
+
+          isCoverFit = Boolean(parsed.isCoverFit);
+          document.getElementById('fitToggleText').textContent = isCoverFit ? 'Fit: Cover' : 'Fit: Contain';
+
+          const cfg = getCompressionConfig();
+          const rebuiltPages = [];
+          for (let pIdx = 0; pIdx < parsed.photoPages.length; pIdx++) {
+            const p = parsed.photoPages[pIdx];
+            const slots = [];
+            for (let sIdx = 0; sIdx < SLOTS_PER_PAGE; sIdx++) {
+              const s = (p.slots && p.slots[sIdx]) || {};
+              const imgUrl = s.imgUrl ? await compressDataUrl(s.imgUrl, cfg.maxSide, cfg.quality, false) : null;
+              slots.push({
+                imgUrl,
+                defectNote: s.defectNote || ''
+              });
+            }
+            rebuiltPages.push({
+              title: p.title || `Inspection Photos - Part ${pIdx + 1} / 检验照片 - 第 ${pIdx + 1} 部分`,
+              slots
+            });
+          }
+
+          photoPages = rebuiltPages;
+          companyLogoUrl = parsed.companyLogoUrl || null;
+          applyCompanyLogoUI(true);
+          showToast('Report data loaded & optimized! / 报告数据已导入并优化体积！');
+        } catch (err) {
+          alert('Unable to load file. Please select a valid Daily Quality Report (.json) file.\n无法读取文件，请选择有效的检验报告数据文件 (.json)。');
+        }
+      };
+      reader.readAsText(file);
+      this.value = '';
+    });
+
+    // ==================== CẬP NHẬT TRẠNG THÁI & THÔNG TIN ĐỒNG BỘ ====================
+    function updateStatusStyle(selectEl) {
+      selectEl.classList.remove('text-emerald-700', 'text-amber-600', 'text-red-600');
+      if (selectEl.value.includes('PASS')) selectEl.classList.add('text-emerald-700');
+      else if (selectEl.value.includes('MINOR')) selectEl.classList.add('text-amber-600');
+      else selectEl.classList.add('text-red-600');
+    }
+
+    function getMetaSummaryText() {
+      const dateVal = document.getElementById('infoDate').value || '---';
+      const itemVal = document.getElementById('infoItem').value.trim() || '---';
+      const poVal = document.getElementById('infoPO').value.trim() || '---';
+      return `Date: ${dateVal} | Item: ${itemVal} | PO: ${poVal}`;
+    }
+
+    function syncMetaToPhotoSlides() {
+      const summary = getMetaSummaryText();
+      document.querySelectorAll('.slide-meta-ref').forEach(el => {
+        el.textContent = summary;
+      });
+    }
+
+    function updateCountersAndBadges() {
+      const totalSlides = 1 + photoPages.length;
+      document.getElementById('coverPageBadge').textContent = `PAGE 1 / ${totalSlides} (第 1 / ${totalSlides} 页)`;
+
+      const totalSlots = photoPages.length * SLOTS_PER_PAGE;
+      const filledSlots = photoPages.reduce((acc, page) => {
+        return acc + page.slots.filter(s => s.imgUrl !== null).length;
+      }, 0);
+
+      document.getElementById('photoSummaryStats').textContent = 
+        `Photo Pages / 照片页数: ${photoPages.length} (${filledSlots}/${totalSlots} photos / 张照片)`;
+    }
+
+    // ==================== RENDER CÁC TRANG ẢNH + CAMERA + NOTE LỖI ====================
+    function renderAllPhotoPages() {
+      const wrapper = document.getElementById('photoSlidesWrapper');
+      wrapper.innerHTML = '';
+
+      const totalSlides = 1 + photoPages.length;
+      const metaText = getMetaSummaryText();
+
+      photoPages.forEach((page, pageIdx) => {
+        const slideNumber = pageIdx + 2;
+        const slideEl = document.createElement('div');
+        slideEl.className = 'slide-canvas';
+
+        const headerEl = document.createElement('div');
+        headerEl.className = 'photo-header-row flex items-center justify-between border-b-2 border-blue-900 pb-2 mb-2.5 gap-3';
+
+        const logoSnippet = companyLogoUrl
+          ? `<img src="${companyLogoUrl}" alt="Logo" class="h-7 max-w-[96px] object-contain rounded border border-slate-200 bg-white px-1 shrink-0">`
+          : '';
+
+        headerEl.innerHTML = `
+          <div class="flex items-center gap-2.5 flex-1 min-w-0 w-full">
+            ${logoSnippet}
+            <div class="w-1.5 h-7 bg-blue-900 rounded-sm shrink-0"></div>
+            <div class="flex items-center gap-2 flex-1 min-w-0">
+              <span class="text-xs font-extrabold text-blue-900 uppercase tracking-wider shrink-0">PHOTO REPORT / 照片报告 •</span>
+              <input type="text" value="${escapeHtml(page.title)}" 
+                oninput="updatePageTitle(${pageIdx}, this.value)"
+                placeholder="Section title / 输入分部标题..."
+                class="text-sm font-bold text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-blue-700 focus:outline-none px-1 w-full max-w-md">
+            </div>
+          </div>
+
+          <div class="photo-header-actions flex items-center gap-2 shrink-0">
+            <span class="slide-meta-ref text-[11px] font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded">
+              ${escapeHtml(metaText)}
+            </span>
+
+            <button onclick="triggerPageBatchUpload(${pageIdx})" 
+              class="no-print bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-semibold px-2.5 py-1 rounded flex items-center gap-1.5 transition cursor-pointer"
+              title="Batch upload up to 8 photos for this page / 批量导入本页照片 (最多8张)">
+              <i class="fa-solid fa-folder-plus"></i>
+              <span>Fill Page</span>
+            </button>
+
+            ${photoPages.length > 1 ? `
+              <button onclick="requestDeletePage(${pageIdx})" 
+                class="no-print bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold px-2 py-1 rounded flex items-center gap-1 transition cursor-pointer"
+                title="Delete this page / 删除此页">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            ` : ''}
+
+            <span class="bg-blue-900 text-white text-xs font-bold px-2.5 py-1 rounded">
+              Page ${slideNumber} / ${totalSlides}
+            </span>
+          </div>
+        `;
+
+        const gridEl = document.createElement('div');
+        gridEl.className = 'photo-grid-8 grid grid-cols-4 grid-rows-2 gap-3 flex-1 min-h-0';
+
+        page.slots.forEach((slot, slotIdx) => {
+          const globalPhotoNumber = pageIdx * SLOTS_PER_PAGE + slotIdx + 1;
+          const card = document.createElement('div');
+          card.className = 'photo-card';
+
+          card.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            card.classList.add('drag-over');
+          });
+          card.addEventListener('dragleave', () => {
+            card.classList.remove('drag-over');
+          });
+          card.addEventListener('drop', (e) => {
+            e.preventDefault();
+            card.classList.remove('drag-over');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+              loadSingleImageFile(file, pageIdx, slotIdx);
+            }
+          });
+
+          const dropzone = document.createElement('div');
+          dropzone.className = 'photo-dropzone';
+          dropzone.title = `Click to upload photo #${globalPhotoNumber} / 点击上传照片 #${globalPhotoNumber}`;
+          dropzone.onclick = () => triggerSingleSlotUpload(pageIdx, slotIdx);
+
+          if (slot.imgUrl) {
+            const img = document.createElement('img');
+            img.src = slot.imgUrl;
+            img.alt = `Photo / 照片 #${globalPhotoNumber}`;
+            if (isCoverFit) img.classList.add('fit-cover');
+            dropzone.appendChild(img);
+
+            const removeBtn = document.createElement('button');
+            removeBtn.className = 'remove-btn';
+            removeBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+            removeBtn.title = 'Remove photo / 移除照片';
+            removeBtn.onclick = (e) => {
+              e.stopPropagation();
+              photoPages[pageIdx].slots[slotIdx].imgUrl = null;
+              renderAllPhotoPages();
+              scheduleAutoSave();
+            };
+            dropzone.appendChild(removeBtn);
+          } else {
+            const placeholder = document.createElement('div');
+            placeholder.className = 'slot-placeholder flex flex-col items-center justify-center text-slate-400 p-2 text-center select-none';
+            placeholder.innerHTML = `
+              <i class="fa-regular fa-image text-xl mb-1 text-slate-300"></i>
+              <span class="text-xs font-semibold text-slate-500">Photo / 照片 #${globalPhotoNumber}</span>
+              <span class="text-[10px] text-slate-400">Tap gallery or use Camera / 点击选图或拍照</span>
+            `;
+            dropzone.appendChild(placeholder);
+          }
+
+          // Khu vực Note Lỗi + Nút chụp ảnh trực tiếp bằng Camera
+          const defectBox = document.createElement('div');
+          const hasDefectText = slot.defectNote && slot.defectNote.trim() !== '' && !slot.defectNote.startsWith('OK');
+          defectBox.className = `flex flex-col border-t px-2 py-1.5 gap-1 transition-colors shrink-0 ${
+            hasDefectText ? 'bg-red-50/90 border-red-200' : 'bg-rose-50/40 border-slate-200'
+          }`;
+
+          const defectHeader = document.createElement('div');
+          defectHeader.className = 'flex items-center justify-between gap-1.5';
+
+          const leftBadges = document.createElement('div');
+          leftBadges.className = 'flex items-center gap-1';
+
+          const numBadge = document.createElement('span');
+          numBadge.className = 'text-[10px] font-bold bg-blue-900 text-white px-1.5 py-0.5 rounded shrink-0';
+          numBadge.textContent = `#${globalPhotoNumber}`;
+
+          const defectTag = document.createElement('span');
+          defectTag.className = `text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded shrink-0 flex items-center gap-1 ${
+            hasDefectText ? 'bg-red-600 text-white' : 'bg-rose-100 text-rose-800'
+          }`;
+          defectTag.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-[8px]"></i><span>Note / 缺陷</span>`;
+
+          leftBadges.appendChild(numBadge);
+          leftBadges.appendChild(defectTag);
+
+          const rightControls = document.createElement('div');
+          rightControls.className = 'camera-action-bar flex items-center gap-1';
+
+          // Nút chụp ảnh camera cho ô này
+          const cameraBtn = document.createElement('button');
+          cameraBtn.type = 'button';
+          cameraBtn.className = 'bg-blue-700 hover:bg-blue-600 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded flex items-center gap-1 cursor-pointer';
+          cameraBtn.title = `Take photo with camera for #${globalPhotoNumber}`;
+          cameraBtn.innerHTML = `<i class="fa-solid fa-camera"></i><span>Cam</span>`;
+          cameraBtn.onclick = (e) => {
+            e.stopPropagation();
+            triggerCameraSlotUpload(pageIdx, slotIdx);
+          };
+
+          const quickSelect = document.createElement('select');
+          quickSelect.className = 'text-[10px] text-slate-600 bg-white/90 border border-slate-300 rounded px-1 py-0.5 focus:outline-none focus:border-blue-700 cursor-pointer max-w-[105px]';
+          quickSelect.title = 'Quick select common defect / 快速选择常见缺陷';
+          quickSelect.innerHTML = `
+            <option value="">+ Defect</option>
+            <option value="OK / No Defect (合格 / 无不良)">OK / 合格</option>
+            <option value="Scratch / Dent on surface (表面刮伤 / 压痕)">Scratch / 刮伤压痕</option>
+            <option value="Color shading / Off-color (色差 / 颜色不符)">Color / 色差</option>
+            <option value="Open joint / Gap issue (拼缝开裂 / 缝隙过大)">Open joint / 开裂缝隙</option>
+            <option value="Rough sanding / Uneven finish (打磨粗糙 / 油漆不均)">Finish / 油漆打磨</option>
+            <option value="Sewing / Stitching defect (车缝不良 / 跳线 / 歪斜)">Sewing / 车缝不良</option>
+            <option value="Loose thread / Unclean surface (线头未剪 / 表面脏污)">Dirty / 线头脏污</option>
+            <option value="Hardware missing / Wrong part (五金漏装 / 配件错误)">Hardware / 五金配件</option>
+            <option value="Wobble / Unstable structure (结构摇晃 / 不稳固)">Wobble / 结构摇晃</option>
+            <option value="Dimension out of tolerance (尺寸超差)">Dimension / 尺寸超差</option>
+            <option value="Packaging / Carton / Label error (包装 / 纸箱 / 麦头错误)">Packing / 包装麦头</option>
+          `;
+
+          rightControls.appendChild(cameraBtn);
+          rightControls.appendChild(quickSelect);
+
+          defectHeader.appendChild(leftBadges);
+          defectHeader.appendChild(rightControls);
+
+          const defectTextarea = document.createElement('textarea');
+          defectTextarea.rows = 2;
+          defectTextarea.value = slot.defectNote || '';
+          defectTextarea.placeholder = `Enter defect note #${globalPhotoNumber}... / 输入详细不良描述...`;
+          defectTextarea.className = `w-full text-[11px] leading-snug bg-transparent focus:outline-none resize-none ${
+            hasDefectText ? 'font-bold text-red-700' : 'font-medium text-slate-700'
+          }`;
+
+          function updateDefectVisualState(val) {
+            photoPages[pageIdx].slots[slotIdx].defectNote = val;
+            const isIssue = val.trim() !== '' && !val.startsWith('OK');
+            if (isIssue) {
+              defectBox.className = 'flex flex-col border-t px-2 py-1.5 gap-1 transition-colors shrink-0 bg-red-50/90 border-red-200';
+              defectTag.className = 'text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded shrink-0 flex items-center gap-1 bg-red-600 text-white';
+              defectTextarea.className = 'w-full text-[11px] leading-snug bg-transparent focus:outline-none resize-none font-bold text-red-700';
+            } else {
+              defectBox.className = 'flex flex-col border-t px-2 py-1.5 gap-1 transition-colors shrink-0 bg-rose-50/40 border-slate-200';
+              defectTag.className = 'text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded shrink-0 flex items-center gap-1 bg-rose-100 text-rose-800';
+              defectTextarea.className = 'w-full text-[11px] leading-snug bg-transparent focus:outline-none resize-none font-medium text-slate-700';
+            }
+            scheduleAutoSave();
+          }
+
+          defectTextarea.oninput = (e) => {
+            updateDefectVisualState(e.target.value);
+          };
+
+          quickSelect.onchange = (e) => {
+            if (!e.target.value) return;
+            const current = defectTextarea.value.trim();
+            const nextVal = current ? `${current}; ${e.target.value}` : e.target.value;
+            defectTextarea.value = nextVal;
+            updateDefectVisualState(nextVal);
+            e.target.value = '';
+            defectTextarea.focus();
+          };
+
+          defectBox.appendChild(defectHeader);
+          defectBox.appendChild(defectTextarea);
+
+          card.appendChild(dropzone);
+          card.appendChild(defectBox);
+          gridEl.appendChild(card);
+        });
+
+        slideEl.appendChild(headerEl);
+        slideEl.appendChild(gridEl);
+        wrapper.appendChild(slideEl);
+      });
+
+      updateCountersAndBadges();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function updatePageTitle(pageIdx, newTitle) {
+      photoPages[pageIdx].title = newTitle;
+      scheduleAutoSave();
+    }
+
+    function addPhotoPage() {
+      const nextNum = photoPages.length + 1;
+      photoPages.push(createEmptyPage(`Inspection Photos - Part ${nextNum} / 检验照片 - 第 ${nextNum} 部分`));
+      renderAllPhotoPages();
+      scheduleAutoSave();
+      setTimeout(() => {
+        const slides = document.querySelectorAll('#photoSlidesWrapper .slide-canvas');
+        if (slides.length) {
+          slides[slides.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 60);
+    }
+
+    function toggleImageFit() {
+      isCoverFit = !isCoverFit;
+      document.getElementById('fitToggleText').textContent = isCoverFit ? 'Fit: Cover' : 'Fit: Contain';
+      renderAllPhotoPages();
+      scheduleAutoSave();
+    }
+
+    function sortFilesNaturally(fileList) {
+      return Array.from(fileList)
+        .filter(f => f.type.startsWith('image/'))
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+    }
+
+    document.getElementById('globalBatchInput').addEventListener('change', async function(e) {
+      const files = sortFilesNaturally(e.target.files);
+      if (!files.length) return;
+
+      let emptyTargets = [];
+      photoPages.forEach((page, pIdx) => {
+        page.slots.forEach((slot, sIdx) => {
+          if (slot.imgUrl === null) {
+            emptyTargets.push({ pIdx, sIdx });
+          }
+        });
+      });
+
+      while (emptyTargets.length < files.length) {
+        const newPageIdx = photoPages.length;
+        photoPages.push(createEmptyPage(`Inspection Photos - Part ${newPageIdx + 1} / 检验照片 - 第 ${newPageIdx + 1} 部分`));
+        for (let sIdx = 0; sIdx < SLOTS_PER_PAGE; sIdx++) {
+          emptyTargets.push({ pIdx: newPageIdx, sIdx });
+        }
+      }
+
+      showToast(`Compressing & importing ${files.length} photos...`);
+      const compressedList = await Promise.all(files.map(f => readAndCompressImageFile(f)));
+      compressedList.forEach((dataUrl, idx) => {
+        const { pIdx, sIdx } = emptyTargets[idx];
+        photoPages[pIdx].slots[sIdx].imgUrl = dataUrl;
+      });
+
+      renderAllPhotoPages();
+      scheduleAutoSave();
+      showToast(`Imported ${files.length} photos! / 已成功导入 ${files.length} 张照片！`);
+      this.value = '';
+    });
+
+    function triggerPageBatchUpload(pageIdx) {
+      targetPageIndexForBatch = pageIdx;
+      document.getElementById('pageBatchInput').click();
+    }
+
+    document.getElementById('pageBatchInput').addEventListener('change', async function(e) {
+      const files = sortFilesNaturally(e.target.files);
+      if (!files.length || targetPageIndexForBatch === null) return;
+
+      const page = photoPages[targetPageIndexForBatch];
+      let emptySlotIndices = page.slots
+        .map((s, idx) => (s.imgUrl === null ? idx : -1))
+        .filter(idx => idx !== -1);
+
+      const targets = emptySlotIndices.length > 0 
+        ? emptySlotIndices 
+        : Array.from({ length: SLOTS_PER_PAGE }, (_, i) => i);
+
+      const sliceFiles = files.slice(0, targets.length);
+      const compressedList = await Promise.all(sliceFiles.map(f => readAndCompressImageFile(f)));
+      compressedList.forEach((dataUrl, i) => {
+        const sIdx = targets[i];
+        page.slots[sIdx].imgUrl = dataUrl;
+      });
+
+      renderAllPhotoPages();
+      scheduleAutoSave();
+      showToast(`Imported ${sliceFiles.length} photos to page! / 已导入 ${sliceFiles.length} 张照片！`);
+      targetPageIndexForBatch = null;
+      this.value = '';
+    });
+
+    function triggerSingleSlotUpload(pageIdx, slotIdx) {
+      targetSlotLocation = { pageIdx, slotIdx };
+      document.getElementById('singleSlotInput').click();
+    }
+
+    function triggerCameraSlotUpload(pageIdx, slotIdx) {
+      targetSlotLocation = { pageIdx, slotIdx };
+      document.getElementById('cameraSlotInput').click();
+    }
+
+    async function loadSingleImageFile(file, pageIdx, slotIdx) {
+      const dataUrl = await readAndCompressImageFile(file);
+      photoPages[pageIdx].slots[slotIdx].imgUrl = dataUrl;
+      renderAllPhotoPages();
+      scheduleAutoSave();
+    }
+
+    document.getElementById('singleSlotInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file || !targetSlotLocation) return;
+      loadSingleImageFile(file, targetSlotLocation.pageIdx, targetSlotLocation.slotIdx);
+      targetSlotLocation = null;
+      this.value = '';
+    });
+
+    document.getElementById('cameraSlotInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file || !targetSlotLocation) return;
+      loadSingleImageFile(file, targetSlotLocation.pageIdx, targetSlotLocation.slotIdx);
+      showToast('Photo captured from camera! / 相机照片已插入！');
+      targetSlotLocation = null;
+      this.value = '';
+    });
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      const actionBtn = document.getElementById('confirmActionBtn');
+      actionBtn.onclick = () => {
+        onConfirm();
+        closeConfirmModal();
+      };
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function requestDeletePage(pageIdx) {
+      openConfirmModal(
+        'Delete Photo Page? / 删除此照片页？',
+        `Are you sure you want to delete "${photoPages[pageIdx].title || ('Page ' + (pageIdx + 2))}" and all its photos? / 您确定要删除此页及其中所有照片吗？`,
+        () => {
+          photoPages.splice(pageIdx, 1);
+          renderAllPhotoPages();
+          scheduleAutoSave();
+        }
+      );
+    }
+
+    function requestClearAllPhotos() {
+      openConfirmModal(
+        'Clear All Photos & Defect Notes? / 清空所有照片与缺陷记录？',
+        'All photos and defect notes across photo pages will be cleared. General Information and Logo on Page 1 will be kept. / 所有照片页中的图片和缺陷记录将被清空，第 1 页的基本信息和公司标志将保留。',
+        () => {
+          photoPages = photoPages.map((p, idx) => createEmptyPage(p.title || `Inspection Photos - Part ${idx + 1} / 检验照片 - 第 ${idx + 1} 部分`));
+          renderAllPhotoPages();
+          scheduleAutoSave();
+        }
+      );
+    }
+
+    // Khởi tạo PWA + khôi phục bản nháp tự động nếu có
+    setupInlinePWAManifest();
+    (async function initApp() {
+      const restored = await restoreFromAutoSave();
+      if (!restored) {
+        renderAllPhotoPages();
+      }
+    })();
+  </script>
+</body>
+</html>
